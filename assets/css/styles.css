@@ -21,6 +21,8 @@
   --gold-deep:#7A5F30;  /* gold text on ivory (5.4:1) */
   --muted:#5E554C;      /* secondary text on ivory */
   --ivory-soft:#CEC5B7; /* secondary text on ink (11:1) */
+  --muted-ink:#A89F94;  /* captions on ink (7.2:1) */
+  --plate-line:rgb(184 151 90 / .55); /* inset hairline on photos */
   --rule:rgb(184 151 90 / .45);
   --glow:#3A3027;
 
@@ -30,6 +32,7 @@
   --pad:clamp(1.25rem,5vw,5rem);
   --section:clamp(var(--space-5),8vw,8rem);
   --header-h:4rem; --measure:36rem; --max:84rem;
+  --plate-inset:var(--space-2);
 
   /* Motion */
   --ease:cubic-bezier(.2,.6,.2,1); --dur:.9s;
@@ -83,9 +86,18 @@ p{text-wrap:pretty}
 .button--ghost{color:var(--gold)}
 .button--ghost:hover{background:var(--gold);color:var(--ink)}
 
-/* Frames: swap the img src for a photo later; no CSS changes needed */
-.frame{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--ink)}
-.frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+/* Plates: every image sits in one. Square corners, a gold hairline inset from the edge,
+   and a small "Illustrative" hallmark stamped on that line (solid ground, so it never relies on the photo for contrast).
+   No CSS filters: consistency comes from choosing images with matching light. */
+.plate{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--ink-2)}
+.plate img{width:100%;height:100%;object-fit:cover;transition:transform var(--dur) var(--ease)}
+.plate::after{content:"";position:absolute;inset:var(--plate-inset);z-index:1;border:1px solid var(--plate-line);pointer-events:none;transition:border-color var(--dur) var(--ease)}
+.plate--light{background:var(--ivory)}
+.plate--wide{aspect-ratio:3/2}
+.plate-tag{position:absolute;z-index:2;left:calc(var(--plate-inset) + .75rem);bottom:var(--plate-inset);transform:translateY(50%);padding:.4rem .6rem;background:var(--ink);color:var(--muted-ink);font:400 .625rem/1 var(--font-text);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+/* The Aurion arc as a drape behind a plate */
+.arc{position:absolute;z-index:0;max-width:none;overflow:visible;pointer-events:none}
+.arc path{fill:none;stroke:var(--gold);stroke-width:1;vector-effect:non-scaling-stroke}
 
 /* 5. Header */
 .header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);height:var(--header-h);padding:0 var(--pad);background:var(--ivory);border-bottom:1px solid var(--gold)}
@@ -100,8 +112,10 @@ p{text-wrap:pretty}
   .wordmark{min-height:2.75rem;font-size:1.35rem;letter-spacing:.42em;margin-right:-.42em}
   .nav{align-self:stretch;justify-content:space-between;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--rule)}
   .nav::-webkit-scrollbar{display:none}
-  .nav a{font-size:.6875rem;letter-spacing:.12em}
+  .nav{gap:.75rem}
+  .nav a{font-size:.625rem;letter-spacing:.1em}
 }
+@media (max-width:22.5rem){.nav a{font-size:.5938rem;letter-spacing:.05em}}
 
 /* 6. Hero: the whole pitch fits the first screen */
 .hero{display:grid;grid-template-rows:auto minmax(0,1fr);
@@ -120,16 +134,15 @@ p{text-wrap:pretty}
 .hero-index a.link{background-position:0 calc(50% + .9em)}
 .hero-cue{display:none}
 
-.hero-art{position:relative;min-height:10rem;max-height:36vh;max-height:36svh;overflow:hidden;
+.hero-art{position:relative;display:flex;min-height:10rem;max-height:36vh;max-height:36svh;padding:0 var(--pad) var(--space-2);
   background:radial-gradient(ellipse 60% 80% at 50% 35%,var(--glow),var(--ink) 75%)}
-/* Image and arc share one viewBox and both "contain" from the top, so the arc always frames the piece.
-   The top edge fades out so the chain emerges from the dark instead of being cut by a line. */
-.hero-piece{position:absolute;inset:0 var(--space-2);
-  -webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-.hero-piece img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 0}
-.hero-arc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-/* No dasharray here: Chrome miscomputes dashes with pathLength + non-scaling-stroke, breaking the arc into fragments */
-.hero-arc path,.contact-arc path{fill:none;stroke:var(--gold);stroke-width:1;vector-effect:non-scaling-stroke}
+/* Phones: the photo is a band under the copy, cropped to the pearls and pendant */
+.hero-figure{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+.hero-plate{flex:1;min-height:7rem;aspect-ratio:auto}
+.hero-plate img{position:absolute;inset:0;object-position:50% 64%}
+.hero-arc{display:none}
+.hero-caption{padding-top:.75rem;font:400 .625rem/1 var(--font-text);letter-spacing:.24em;text-transform:uppercase;color:var(--muted-ink)}
+.contact-arc path{fill:none;stroke:var(--gold);stroke-width:1;vector-effect:non-scaling-stroke}
 
 @media (min-width:30rem){.hero-index li+li::before{margin:0 .9rem}.hero-index a{letter-spacing:.16em}}
 
@@ -144,15 +157,21 @@ p{text-wrap:pretty}
   .hero-lede{font-size:1.125rem}
   .hero-actions{max-width:34rem;margin-top:var(--space-4)}
   .hero-actions .button{flex:1 1 auto;padding-inline:1.4rem}
-  .hero-piece{inset:var(--space-4) var(--space-3) 0}
-  .hero-art{max-height:none;min-height:0;border-left:1px solid var(--rule);
+  /* The plate is the largest 4:5 box that fits the column (container units), with the arc draped behind it */
+  .hero-art{max-height:none;min-height:0;display:grid;place-items:center;container-type:size;overflow:hidden;
+    padding:var(--space-5) var(--space-4) var(--space-3);border-left:1px solid var(--rule);
     background:radial-gradient(ellipse 65% 60% at 50% 45%,var(--glow),var(--ink) 75%)}
+  /* The figure is static so the arc hangs from the column's top corners and dips behind the plate */
+  .hero-figure{position:static;flex:none;width:min(100cqw,(100cqh - 1.75rem) * .8)}
+  .hero-plate{flex:none;aspect-ratio:4/5;z-index:1}
+  .hero-plate img{object-position:50% 50%}
+  .hero-arc{display:block;left:0;top:0;width:100%;height:78%}
   .hero-cue{position:absolute;left:var(--pad);bottom:0;display:flex;flex-direction:column;align-items:center;gap:.6rem;font:400 .625rem/1 var(--font-text);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
   .hero-cue::after{content:"";width:1px;height:2.75rem;background:var(--gold);transform-origin:top}
 }
 @media (min-width:64rem){
   .hero-copy{padding-right:var(--space-5)}
-  .hero-piece{inset:var(--space-5) var(--space-5) var(--space-2)}
+  .hero-art{padding:var(--space-5) var(--space-5) var(--space-3)}
 }
 @media (min-width:90rem){.hero{grid-template-columns:minmax(0,11fr) minmax(0,13fr)}}
 /* Short laptop screens: tighten the copy so the whole pitch stays above the fold */
@@ -174,6 +193,9 @@ p{text-wrap:pretty}
   .hero-index ul{margin-top:var(--space-1)}
 }
 
+/* Narrowest phones: keep the four categories on one line */
+@media (max-width:22.5rem){.hero-index a{font-size:.6875rem;letter-spacing:.06em}.hero-index li+li::before{margin:0 .45rem}}
+
 /* 7. Sections */
 .section{padding:var(--section) var(--pad);scroll-margin-top:0}
 .section--tint{background:var(--ivory-2)}
@@ -184,7 +206,7 @@ p{text-wrap:pretty}
 .index{border-bottom:1px solid var(--rule)}
 .index a{position:relative;display:grid;grid-template-columns:2rem minmax(0,1fr) 3.5rem;grid-template-rows:auto auto;align-items:center;column-gap:var(--space-2);padding:var(--space-3) 0;border-top:1px solid var(--rule)}
 .index-num{grid-row:1/3;align-self:center;font:400 .75rem/1 var(--font-text);letter-spacing:.2em;color:var(--gold-deep)}
-.index-name{grid-column:2;grid-row:1;font:400 clamp(2.1rem,6vw,4.25rem)/1.1 var(--font-display);transition:transform .6s var(--ease),color .6s var(--ease)}
+.index-name{grid-column:2;grid-row:1;font:400 clamp(2rem,4.4vw,3.25rem)/1.1 var(--font-display);transition:transform .6s var(--ease),color .6s var(--ease)}
 .index-note{grid-column:2;grid-row:2;margin-top:.35rem;font-size:.9375rem;line-height:1.4;color:var(--muted);transition:transform .6s var(--ease)}
 .index-thumb{grid-column:3;grid-row:1/3;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--ink)}
 .index-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
@@ -194,7 +216,10 @@ p{text-wrap:pretty}
 @media (min-width:64rem){
   .collections{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-6);align-items:start}
   .collections .head{position:sticky;top:var(--space-5)}
-  .index a{grid-template-columns:3rem minmax(0,1fr) minmax(0,13rem) 4.5rem;grid-template-rows:auto;column-gap:var(--space-3);padding:var(--space-3) 0}
+  .index a{grid-template-columns:3rem minmax(0,1fr) minmax(0,13rem) 6.5rem;grid-template-rows:auto;column-gap:var(--space-4);padding:var(--space-2) 0}
+  .index-thumb{position:relative}
+  .index-thumb::after{content:"";position:absolute;inset:.35rem;border:1px solid var(--plate-line);transition:border-color .6s var(--ease)}
+  .index a:hover .index-thumb::after,.index a:focus-visible .index-thumb::after{border-color:var(--gold)}
   .index-num{grid-row:1}
   .index-name{grid-column:2}
   .index-note{grid-column:3;grid-row:1;margin:0}
@@ -208,14 +233,18 @@ p{text-wrap:pretty}
 .card{display:flex;flex-direction:column;scroll-margin-top:var(--space-3)}
 .card-body{display:flex;flex-direction:column;flex:1;padding-top:var(--space-2)}
 .card-kicker{margin-bottom:.35rem}
-.card h3{font-size:1.6rem}
+.card h3,.card h4{font:500 1.6rem/1.2 var(--font-display)}
 .material{margin:.25rem 0 var(--space-2);font-size:.9375rem;color:var(--muted)}
 .card-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-top:auto;padding-top:.25rem;border-top:1px solid var(--rule)}
 .price{font:italic 400 1.15rem/1.2 var(--font-display);color:var(--muted)}
 .enquire{display:inline-flex;align-items:center;min-height:44px;font:400 .75rem/1 var(--font-text);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
 .enquire.link{background-position:0 calc(50% + .9em)}
-.card:hover .frame img,.card:focus-within .frame img{transform:scale(1.04)}
-.card:target .frame{outline:1px solid var(--gold);outline-offset:.5rem}
+.card:hover .plate img,.card:focus-within .plate img{transform:scale(1.03)}
+.card:hover .plate::after,.card:focus-within .plate::after{border-color:var(--gold)}
+.card:target .plate{outline:1px solid var(--gold);outline-offset:.5rem}
+/* Pieces without a photo yet: a quieter second list */
+.more-title{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-6) 0 var(--space-4);font:400 .75rem/1.4 var(--font-text);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-deep)}
+.more-title::after{content:"";flex:1;height:1px;background:var(--rule)}
 .feature-text{margin-top:var(--space-2);max-width:30rem;color:var(--muted)}
 
 .card-note{justify-content:space-between;gap:var(--space-4);padding:var(--space-4) var(--space-3);background:var(--ink);color:var(--ivory)}
@@ -230,7 +259,9 @@ p{text-wrap:pretty}
   .pieces{gap:var(--space-4)}
   .card:not(.card--feature):not(.card-note){display:grid;grid-template-columns:minmax(6.5rem,38%) minmax(0,1fr);gap:var(--space-2);align-items:start}
   .card:not(.card--feature):not(.card-note) .card-body{padding-top:0}
-  .card:not(.card--feature):not(.card-note) h3{font-size:1.4rem}
+  .card:not(.card--feature):not(.card-note) :is(h3,h4){font-size:1.4rem}
+  .card:not(.card--feature):not(.card-note) .plate{--plate-inset:.4rem}
+  .card:not(.card--feature):not(.card-note) .plate-tag{left:calc(var(--plate-inset) + .4rem);padding:.3rem .4rem;font-size:.5625rem;letter-spacing:.14em}
   .card-foot{flex-wrap:wrap;column-gap:var(--space-2);row-gap:0}
 }
 @media (min-width:36rem){
@@ -246,32 +277,84 @@ p{text-wrap:pretty}
 @media (min-width:64rem){
   .pieces{grid-template-columns:repeat(4,minmax(0,1fr))}
   .card--feature{grid-column:span 2;grid-row:span 2;display:flex;gap:0;align-items:stretch}
-  .card--feature .frame{flex:1 1 auto;aspect-ratio:auto;min-height:24rem}
-  .card--feature .frame img{position:absolute;inset:0;object-position:50% 80%}
+  .card--feature .plate{flex:1 1 auto;aspect-ratio:auto;min-height:24rem}
+  .card--feature .plate img{position:absolute;inset:0;object-position:50% 58%}
   .card--feature .card-body{flex:none;padding-top:var(--space-3)}
 }
 .intro{color:var(--muted)}
 
+/* Also in the collection: a quieter ruled list (small plate, text beside), not a second card grid */
+.pieces.pieces--more{grid-template-columns:minmax(0,1fr);gap:0;border-bottom:1px solid var(--rule)}
+.pieces--more .card:not(.card--feature){display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:var(--space-3);align-items:center;padding:var(--space-3) 0;border-top:1px solid var(--rule)}
+.pieces--more .plate{--plate-inset:.4rem}
+.pieces--more .plate-tag{left:calc(var(--plate-inset) + .35rem);padding:.3rem .4rem;font-size:.5rem;letter-spacing:.12em}
+.pieces--more .card-body{padding-top:0}
+.pieces--more .card h4{font-size:1.45rem}
+.pieces--more .material{margin-bottom:.35rem}
+.pieces--more .card-foot{border-top:0;padding-top:0;justify-content:flex-start;column-gap:var(--space-4)}
+.pieces--more .card:hover .plate img,.pieces--more .card:focus-within .plate img{transform:scale(1.06)}
+@media (min-width:48rem){
+  .pieces.pieces--more{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-5)}
+  .pieces--more .card:not(.card--feature){grid-template-columns:8rem minmax(0,1fr);gap:var(--space-4)}
+  .pieces--more .card:nth-last-child(-n+2){border-bottom:0}
+}
+.head-link{margin-top:var(--space-3)}
+.head-link a{display:inline-flex;align-items:center;min-height:44px;font:400 .75rem/1 var(--font-text);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
+.head-link a.link{background-position:0 calc(50% + .9em)}
+
 /* Story: full-bleed split on ink */
 .story{display:grid}
-.story-art{aspect-ratio:4/5;max-height:75vh;max-height:75svh;width:100%;background:var(--ink-2)}
-.story-art img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.story-art{max-height:75vh;max-height:75svh;width:100%}
+.story-art img{object-position:40% 45%}
 .story-text{padding:var(--section) var(--pad);max-width:44rem}
 .story-text p:not(.label){margin-top:var(--space-3);color:var(--ivory-soft)}
 .story-text p.pull{margin:var(--space-4) 0;padding-left:var(--space-3);border-left:1px solid var(--gold);font:italic 400 clamp(1.7rem,3vw,2.4rem)/1.2 var(--font-display);color:var(--gold)}
 @media (min-width:48rem){
   .story{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}
-  .story-art{aspect-ratio:auto;max-height:none;min-height:100%}
+  .story-art{aspect-ratio:auto;max-height:none;min-height:100%;--plate-inset:var(--space-4)}
+  .story-art img{position:absolute;inset:0}
   .story-text{align-self:center;padding-left:clamp(var(--space-4),7vw,var(--space-6))}
 }
 
-/* Promise: three numbered columns, no images */
+/* Lookbook: one tall plate with the arc draped behind it, and a single serif line set low beside it */
+.lookbook{overflow:hidden}
+.lookbook-grid{display:grid;gap:var(--space-5)}
+.lookbook-figure{position:relative;width:min(100%,34rem);margin-top:var(--space-4)}
+.lookbook-plate{z-index:1}
+.lookbook-plate img{object-position:40% 50%}
+/* Both ends hang from the section's top edge (never mid-air); the dip passes behind the plate */
+.lookbook-arc{display:none;left:-30%;right:-30%;top:calc(-1 * (var(--section) + var(--space-4)));width:160%;height:calc(58% + var(--section) + var(--space-4))}
+@media (min-width:48rem){.lookbook-arc{display:block}}
+.lookbook-title{font-style:italic;font-size:clamp(2.4rem,5vw,4.5rem);line-height:1.04}
+.lookbook-lede{max-width:28rem;margin-top:var(--space-3);color:var(--muted)}
+.lookbook-links{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin-top:var(--space-3)}
+.lookbook-links a{display:inline-flex;align-items:center;min-height:44px;font:400 .75rem/1 var(--font-text);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
+.lookbook-links a.link{background-position:0 calc(50% + .9em)}
+@media (min-width:48rem){
+  .lookbook-grid{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:var(--space-6);align-items:end}
+  .lookbook-figure{margin-left:clamp(0rem,4vw,var(--space-5))}
+  .lookbook-text{padding-bottom:var(--space-6)}
+}
+
+/* Promise: three numbered columns; the gift plate rises above 03. Subgrid keeps the numerals level. */
 .promise{display:grid;gap:var(--space-5);margin-top:var(--space-5)}
 .promise li{display:grid;align-content:start;gap:var(--space-2)}
+.promise-gift .plate{margin-bottom:var(--space-2)}
 .promise-num{display:block;padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);font:300 clamp(3rem,6vw,4.75rem)/1 var(--font-text);letter-spacing:-.01em;color:var(--gold-deep)}
 .promise h3{margin-top:var(--space-1)}
 .promise p{color:var(--muted);max-width:24rem}
-@media (min-width:48rem){.promise{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}}
+@media (min-width:48rem){
+  /* Heading and the ol share one grid: the heading fills the space beside the gift plate (row 1, cols 1-2) */
+  .promise-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:repeat(4,auto);column-gap:var(--space-4)}
+  /* Heading sits low, on the line the numerals start from, so no dead space opens under it */
+  .promise-wrap>.head{grid-column:1/3;grid-row:1;align-self:end;z-index:1;padding-bottom:var(--space-5)}
+  .promise{grid-column:1/-1;grid-row:1/5;margin-top:0;grid-template-columns:subgrid;grid-template-rows:subgrid;gap:0 var(--space-4)}
+  .promise li{grid-row:span 4;grid-template-rows:subgrid;gap:0}
+  .promise li>.promise-num{grid-row:2}
+  .promise li>h3{grid-row:3;margin-top:var(--space-3)}
+  .promise li>p{grid-row:4;margin-top:var(--space-2)}
+  .promise-gift .plate{grid-row:1;margin-bottom:var(--space-4)}
+}
 
 /* Care: one narrow column */
 .care{max-width:var(--measure);margin-inline:auto}
@@ -281,11 +364,25 @@ p{text-wrap:pretty}
 .care-list li::before{content:counter(care,lower-roman) ".";position:absolute;left:0;top:var(--space-3);font:italic 400 1.5rem/1.2 var(--font-display);color:var(--gold-deep)}
 .care-list p{margin-top:.35rem;color:var(--muted)}
 .care-note{margin-top:var(--space-4);font-size:.9375rem;color:var(--muted)}
+/* Desktop: heading left, the three habits right, instead of one narrow centred column */
+@media (min-width:64rem){
+  .care{max-width:var(--max);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--space-6);align-items:start}
+  .care .head{grid-row:1/3;position:sticky;top:var(--space-5)}
+  .care-list{margin-top:0}
+  .care-list li{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);column-gap:var(--space-4);padding:var(--space-4) 0 var(--space-4) 4rem}
+  .care-list li::before{top:var(--space-4);font-size:1.9rem}
+  .care-list h3{font-size:1.75rem}
+  .care-list p{margin-top:.2rem}
+  .care-note{grid-column:2}
+}
 
 /* Contact: centred on ink, the large arc behind */
-.contact{position:relative;overflow:hidden;text-align:center;padding-block:clamp(var(--space-6),12vw,var(--space-7))}
-.contact-arc{position:absolute;left:50%;top:0;width:min(64rem,130%);height:clamp(12rem,32vw,24rem);transform:translateX(-50%);opacity:.55;pointer-events:none}
+/* The arc hangs from the top edge like a chain with one pearl at its lowest point; the copy starts below it, never under the line */
+.contact{--arc-h:clamp(4.5rem,11vw,9rem);position:relative;overflow:hidden;text-align:center;padding:calc(var(--arc-h) + var(--space-5)) var(--pad) clamp(var(--space-6),10vw,var(--space-7))}
+.contact-arc{position:absolute;left:50%;top:0;width:min(52rem,110%);height:var(--arc-h);transform:translateX(-50%);opacity:.7;pointer-events:none}
+.contact::before{content:"";position:absolute;left:50%;top:calc(var(--arc-h) - 1px);width:.55rem;height:.55rem;border-radius:50%;background:var(--gold);transform:translate(-50%,-25%)}
 .contact-inner{position:relative;max-width:var(--measure);margin-inline:auto}
+.contact-inner>.label{margin-bottom:var(--space-2)}
 .contact-inner>p:not(.label){margin-top:var(--space-3);color:var(--ivory-soft)}
 .contact .button{margin-top:var(--space-4)}
 .contact-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-4);margin-top:var(--space-3)}
@@ -298,6 +395,7 @@ p{text-wrap:pretty}
 .footer .wordmark{color:var(--ivory)}
 .footer-cols{display:grid;gap:var(--space-4);padding-top:var(--space-4)}
 .footer h2{margin-bottom:var(--space-1);font:400 .75rem/1.4 var(--font-text);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.footer-cols p+p{margin-top:var(--space-1)}
 .footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ivory)}
 .footer a.link{background-position:0 calc(50% + .85em)}
 @media (min-width:48rem){.footer-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -308,18 +406,23 @@ p{text-wrap:pretty}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes cue{0%{transform:scaleY(0)}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .hero-arc{animation:draw 1.6s var(--ease) .15s both}
-.hero-piece img{animation:fade 1.4s var(--ease) both}
+.hero-plate img{animation:fade 1.4s var(--ease) both}
+/* Only elements that started below the first screen get .pending (main.js); everything else is never hidden */
+.js .lookbook-figure.pending .lookbook-arc{clip-path:inset(0 50% 0 50%)}
+.js .lookbook-figure:not(.pending) .lookbook-arc{animation:draw 1.6s var(--ease) .3s both}
 .hero-cue::after{animation:cue 2.8s var(--ease) 1.8s infinite both}
-.js .reveal{opacity:0;transform:translateY(1.5rem);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
-.js .reveal.seen,.js .reveal:focus-within,.js .reveal:target{opacity:1;transform:none}
+.js .reveal{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.js .reveal.pending{opacity:0;transform:translateY(1.5rem)}
+.js .reveal.pending:focus-within,.js .reveal.pending:target{opacity:1;transform:none}
 .pieces .reveal:nth-child(4n+2){transition-delay:.08s}
 .pieces .reveal:nth-child(4n+3){transition-delay:.16s}
 .pieces .reveal:nth-child(4n){transition-delay:.24s}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .reveal{opacity:1;transform:none}
-  .card:hover .frame img,.card:focus-within .frame img,.index a:hover .index-name,.index a:focus-visible .index-name,.index a:hover .index-note,.index a:focus-visible .index-note,.index a:hover .index-thumb img,.index a:focus-visible .index-thumb img{transform:none}
+  .js .reveal.pending{opacity:1;transform:none}
+  .js .lookbook-figure.pending .lookbook-arc{clip-path:none}
+  .card:hover .plate img,.card:focus-within .plate img,.index a:hover .index-name,.index a:focus-visible .index-name,.index a:hover .index-note,.index a:focus-visible .index-note,.index a:hover .index-thumb img,.index a:focus-visible .index-thumb img{transform:none}
 }
-@media print{.js .reveal{opacity:1;transform:none}.hero-cue{display:none}}
-@media (forced-colors:active){.hero-index li+li::before,.hero-cue::after{background:CanvasText}}
+@media print{.js .reveal.pending{opacity:1;transform:none}.hero-cue{display:none}.js .lookbook-figure.pending .lookbook-arc{clip-path:none}}
+@media (forced-colors:active){.hero-index li+li::before,.hero-cue::after,.more-title::after{background:CanvasText}.plate-tag{border:1px solid CanvasText}}

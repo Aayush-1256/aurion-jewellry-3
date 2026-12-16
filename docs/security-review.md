@@ -1,44 +1,41 @@
 # Security review (2026-12-16)
 
-Scope: all site files (HTML, CSS, JS, SVG, text files). Font binaries were not inspected.
-Method: manual reading, pattern search, and headless Chrome on a local server. No live deployment
-or scanner was tested.
+Scope: site files, including the 16 AI images and their metadata. Font binaries were not inspected.
+Method: reading, pattern search and headless Chrome on a local server. The live site was not scanned.
 
-## CSP verification
-`index.html` (1440 and 375 px wide), `404.html` and the test page were screenshotted with and without
-the CSP: identical, with no broken images and no CSP violations reported. Reduced motion was on, so
-the scroll-reveal animation was not compared. Other browsers were not tested.
+## CSP verification (after the imagery redesign)
+The existing policy needed no change. On `index.html` at 375 and 1440 px: all 16 images and 4 fonts
+loaded and no CSP errors appeared, with motion on and reduced. With reduced motion, full-page pixels
+matched the no-CSP page (at 375 px, repeat runs without CSP varied between themselves by the same
+amount). `404.html` and the test page were identical with and without CSP. Only Chrome was tested.
 
-## Fixed
+## Fixed in this review
 | Finding | Severity | Fix |
 |---|---|---|
-| No Content-Security-Policy | Medium | `<meta>` CSP on `index.html` and `404.html` (hash for the 404 inline style) |
-| Placeholder `USERNAME.github.io` in canonical, Open Graph and JSON-LD could point to someone else's site | Medium | Canonical, `og:url`, `og:image` commented out; JSON-LD `url`/`logo` removed |
-| Placeholder Instagram handle could be a stranger's account | Medium | Link now goes to instagram.com; `sameAs` removed |
-| External links without `rel` | Low | Added `rel="noopener noreferrer"` |
-| Published test page `tests/first-screen.html` had no CSP or referrer policy | Low | Added both |
-| No referrer policy | Low | `strict-origin-when-cross-origin` |
-| No `.gitignore` for secret files | Low | Added |
+| `robots.txt` and `sitemap.xml` pointed to `USERNAME.github.io`, someone else's possible address | Low | Real Pages address; commented tags in `index.html` corrected too |
+| Nothing stopped later edits from weakening the security rules | Low | `tests/smoke.mjs` now checks CSP, 404 style hash, inline handlers/styles and link `rel` |
+| `SECURITY.md` pointed to private reporting, which is disabled | Low | Says so, with an interim route (owner action below) |
+
+## Fixed earlier, still in place
+CSP and referrer policy on all pages, `rel="noopener noreferrer"`, `.gitignore` for secret files,
+placeholder Instagram handle removed.
 
 ## Checked, no change needed
-No secrets found. No third-party scripts, styles or fonts. No forms. No inline event handlers.
-No `innerHTML`; `main.js` only sets the year and CSS classes. No scripts or external references in SVGs.
+No secrets found. No third-party scripts, styles or fonts. No forms, inline handlers or `innerHTML`.
+Image metadata is a minimal Exif block with no readable text. Images are labelled illustrative.
 No `package.json`, so `npm audit` does not apply.
 
-## Before launch
-- Replace WhatsApp `910000000000` and `hello@example.com` with real business contacts.
-- Set the real Instagram URL, and restore the commented tags and JSON-LD fields.
-- Replace `USERNAME` in `sitemap.xml` and `robots.txt`.
-- Check the `/aurion-jewellery/` link in `404.html` matches the repository name exactly.
-- Enable private vulnerability reporting and "Enforce HTTPS" in repository settings.
+## Owner actions
+- Enable private vulnerability reporting (Settings > Code security).
+- Replace WhatsApp `910000000000`, `hello@example.com` and the Instagram link.
+  `node tests/smoke.mjs --release` fails while the first two remain.
+- Confirm material and Promise claims (for example "Gold-plated brass") before customers rely on them.
+- Use 2FA and protect `main`: account takeover would allow swapped contact numbers.
 
 ## Residual risks
-- `tests/` is published too. Its page only frames the site's own `index.html`; leave it out of the
-  published files if you do not want it public.
-- GitHub Pages cannot set custom headers: `frame-ancestors`, `X-Content-Type-Options` and
-  `Permissions-Policy` are unavailable, and HSTS is not configurable. The site can be framed
-  (clickjacking); impact is low as there are no logged-in actions.
-- A meta CSP only covers content after the tag and does not apply to SVG files opened directly.
-- Publishing from the branch root makes `docs/` (including this review) and `SECURITY.md` public.
-- Contact details will be public and may be scraped or impersonated.
-- Account takeover would allow defacement or swapped contact numbers: use 2FA and protect `main`.
+- A site that looks live but has placeholder contacts cannot receive enquiries.
+- Visitors may still take realistic images for real products despite the labels.
+- GitHub Pages cannot set headers, so the site can be framed (clickjacking); no logged-in actions.
+- A meta CSP does not apply to SVG files opened directly.
+- The repository is public and published from its root: `docs/`, `tests/` and this review are visible.
+- Published contact details may be scraped or impersonated.

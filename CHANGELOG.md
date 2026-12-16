@@ -2,43 +2,36 @@
 
 ## Unreleased
 
-### Documentation
+### Realistic imagery (design v3)
 
-- README lists the placeholders to fill in; architecture notes describe the first-screen layout.
+- AI-generated images replace SVG art in the hero, Collections thumbnails, four Signature Pieces, Story and Promise, with 600px variants.
+- New Lookbook section with one image. Nav: Lookbook replaces Care (Care is still on the page).
+- Image disclosure in the hero, Signature Pieces intro, image tags and footer.
+- Four pieces without images moved to "Also in the collection", keeping their SVGs.
+- Smoke test checks `srcset` targets, image dimensions, disclosure text and a 300 KB limit per JPG.
 
-### Changed (design v3: art-direction pass)
+### Art direction
 
-- Hero splits copy and necklace side by side from 48rem wide in any window shape. It used to need landscape orientation, so tall or narrowed desktop windows got the stacked phone layout. Buttons sit side by side when they fit. The necklace fades in at the top instead of being cut by a rule.
-- Phone header: wordmark on top, all five links on a second row (Contact was cut off).
-- Collections index: the descriptions now fill their own column on desktop and no longer overlap the letter tails. Thumbnails are always visible, replacing the stray dash.
-- Section label arc now sits inline before the label. Section padding tightened.
-- Hero and contact arcs draw fully again (fixed a Chrome dash bug). The draw animation is now a clip-path reveal.
-- Featured pendant no longer shows a letterbox band.
-- First-screen test also covers 768x1024 and 1440x2600.
+- Hero shows copy and image side by side from 48rem wide.
+- Phone header puts all five links on a second row.
+- Scroll reveal no longer hides anything visible at load.
+- Refined the arc motif, Collections index, Promise, Care and Contact layouts.
+- Fixed arc drawing in Chrome and the letterbox band on the featured pendant.
 
-### Changed (design v2: first screen)
+### First screen (design v2)
 
-- The first screen now shows the whole pitch: label, headline, one line of copy, both buttons and the four categories. The necklace sits beside the copy on laptops and below it on phones, instead of filling the screen.
-- Hero height is sized to the screen (`100svh` minus the header, clamped). Landscape phones show copy only.
-- The mobile nav stays on one line and scrolls sideways.
-- The gold "Aurion arc" signature: drawn once around the hero piece, small above each heading, large behind Contact.
-- Collections are now a numbered editorial index. Signature Pieces lead with a featured Celeste Pendant and end with a gift enquiry tile. Phones get compact product rows.
-- Story has a pull quote; Promise uses large numerals; Care is a single narrow column; the footer has three columns.
-- Restyled 404 page. Added `og-image.png` for social sharing.
-- Smoke test: first-screen layout check (headless Chrome) and a `--release` placeholder check.
+- The whole pitch fits the first screen, with a height-clamped hero.
+- Numbered Collections index, featured Celeste Pendant and gift enquiry tile.
+- Restyled 404 page, social image, first-screen test and `--release` placeholder check.
 
-### Added
+### Initial build
 
-- One-page site: hero, collections, eight signature pieces, story, promise, care, contact and footer.
-- WhatsApp enquiry link for each piece, plus general WhatsApp, Instagram and email contacts.
-- SVG illustrations, favicon and social image.
-- Self-hosted Cormorant Garamond and Jost fonts with licences.
-- 404 page, `robots.txt`, `sitemap.xml` and `.nojekyll`.
-- Content Security Policy, referrer policy and basic SEO metadata.
-- Smoke test, security notes and project documentation.
+- One-page site with eight pieces, story, promise, care and contact.
+- WhatsApp, Instagram and email links.
+- Self-hosted fonts, 404 page, `robots.txt`, `sitemap.xml`, `.nojekyll`.
+- Content Security Policy, basic SEO metadata, smoke test and documentation.
 
 ### Known limitations
 
-- Contact details and site addresses are placeholders.
-- Products are shown as illustrations, not photographs.
-- Not deployed.
+- Contact details are placeholders.
+- Images are illustrative, not photographs of stock.

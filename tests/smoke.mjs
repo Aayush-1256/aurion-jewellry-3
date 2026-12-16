@@ -2,13 +2,14 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 // 404.html is served at any depth, so it links home with the Pages sub-path.
-const BASE = '/aurion-jewellry/';
+const BASE = '/aurion-jewellry-2/';
 const errors = [];
 const fail = (file, msg) => errors.push(`${file}: ${msg}`);
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'))?.slice(2).find((v) => v !== undefined);
@@ -46,7 +47,14 @@ for (const file of files) {
       checkLocal(file, url);
     }
     if (/\ssrcset\s*=\s*["'][^"']*http:\/\//i.test(tag)) fail(file, 'http:// resource in srcset');
-    if (name.toLowerCase() === 'img' && attr(tag, 'alt') === undefined) fail(file, `img without alt: ${tag}`);
+    for (const candidate of (attr(tag, 'srcset') ?? '').split(',')) {
+      const url = candidate.trim().split(/\s+/)[0];
+      if (url) checkLocal(file, url);
+    }
+    if (name.toLowerCase() === 'img') {
+      if (attr(tag, 'alt') === undefined) fail(file, `img without alt: ${tag}`);
+      if (file === 'index.html' && (!attr(tag, 'width') || !attr(tag, 'height'))) fail(file, `img without width/height: ${tag.slice(0, 80)}`);
+    }
   }
   if (!file.endsWith('.html')) continue;
   if (!/<title>\s*[^<\s][^<]*<\/title>/i.test(text)) fail(file, 'missing <title>');
@@ -55,6 +63,36 @@ for (const file of files) {
   if (!attr(text.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang')) fail(file, 'missing lang attribute');
   const h1 = (text.match(/<h1[\s>]/gi) ?? []).length;
   if (h1 !== 1) fail(file, `expected 1 <h1>, found ${h1}`);
+}
+
+// AI illustrations: the page must disclose them, and each JPG stays within the weight budget.
+{
+  const index = readFileSync(join(root, 'index.html'), 'utf8');
+  if (!index.includes('Images are illustrative')) fail('index.html', 'missing the "Images are illustrative" disclosure');
+  const photos = join(root, 'assets', 'photos');
+  if (existsSync(photos)) {
+    for (const f of readdirSync(photos).filter((n) => /\.jpe?g$/i.test(n))) {
+      const kb = statSync(join(photos, f)).size / 1024;
+      if (kb > 300) fail(`assets/photos/${f}`, `${Math.round(kb)} KB, over the 300 KB budget`);
+    }
+  }
+}
+
+// Security rules (SECURITY.md) for the published pages and the test page.
+for (const file of ['index.html', '404.html', 'tests/first-screen.html']) {
+  const text = readFileSync(join(root, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const csp = text.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/i)?.[1] ?? '';
+  if (!csp.includes("default-src 'none'")) fail(file, "missing CSP with default-src 'none'");
+  if (/unsafe-|upgrade-insecure-requests/.test(csp)) fail(file, 'CSP has unsafe-* or upgrade-insecure-requests');
+  if (/<[a-z][^>]*\s(style|on[a-z]+)\s*=\s*["']/i.test(text)) fail(file, 'inline style or event handler attribute');
+  for (const [, css] of text.matchAll(/<style>([\s\S]*?)<\/style>/gi)) {
+    const hash = `'sha256-${createHash('sha256').update(css).digest('base64')}'`;
+    if (!csp.includes(hash)) fail(file, `<style> not allowed by CSP, expected ${hash}`);
+  }
+  for (const [tag] of text.matchAll(/<a\b[^>]*\shref="https?:\/\/[^>]*>/gi)) {
+    const rel = attr(tag, 'rel') ?? '';
+    if (!rel.includes('noopener') || !rel.includes('noreferrer')) fail(file, `external link without rel: ${tag.slice(0, 80)}`);
+  }
 }
 
 // --release: fail while placeholder contact details or addresses remain.
@@ -80,7 +118,7 @@ const chrome = findChrome();
 if (!chrome) {
   console.log('SKIP: first-screen check (set CHROME=/path/to/chrome to enable)');
 } else {
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
   const server = createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
