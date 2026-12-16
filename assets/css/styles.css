@@ -206,22 +206,27 @@ p{text-wrap:pretty}
 .index{border-bottom:1px solid var(--rule)}
 .index a{position:relative;display:grid;grid-template-columns:2rem minmax(0,1fr) 3.5rem;grid-template-rows:auto auto;align-items:center;column-gap:var(--space-2);padding:var(--space-3) 0;border-top:1px solid var(--rule)}
 .index-num{grid-row:1/3;align-self:center;font:400 .75rem/1 var(--font-text);letter-spacing:.2em;color:var(--gold-deep)}
-.index-name{grid-column:2;grid-row:1;font:400 clamp(2rem,4.4vw,3.25rem)/1.1 var(--font-display);transition:transform .6s var(--ease),color .6s var(--ease)}
-.index-note{grid-column:2;grid-row:2;margin-top:.35rem;font-size:.9375rem;line-height:1.4;color:var(--muted);transition:transform .6s var(--ease)}
+.index-name{grid-column:2;grid-row:1;align-self:end;font:400 clamp(2rem,4.4vw,3.25rem)/1.1 var(--font-display);transition:transform .6s var(--ease),color .6s var(--ease)}
+.index-note{grid-column:2;grid-row:2;align-self:start;margin-top:.35rem;font-size:.9375rem;line-height:1.4;color:var(--muted);transition:transform .6s var(--ease)}
 .index-thumb{grid-column:3;grid-row:1/3;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--ink)}
 .index-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
 .index a:hover .index-name,.index a:focus-visible .index-name{transform:translateX(.75rem);color:var(--gold-deep)}
 .index a:hover .index-thumb img,.index a:focus-visible .index-thumb img{transform:scale(1.08)}
 .index a:focus-visible{outline-offset:-2px}
+/* Laptops: two columns, but each row keeps the name over its note (a single line only fits from 90rem) */
 @media (min-width:64rem){
   .collections{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-6);align-items:start}
   .collections .head{position:sticky;top:var(--space-5)}
-  .index a{grid-template-columns:3rem minmax(0,1fr) minmax(0,13rem) 6.5rem;grid-template-rows:auto;column-gap:var(--space-4);padding:var(--space-2) 0}
+  .index a{grid-template-columns:3rem minmax(0,1fr) 5.5rem;column-gap:var(--space-4);padding:var(--space-2) 0}
   .index-thumb{position:relative}
   .index-thumb::after{content:"";position:absolute;inset:.35rem;border:1px solid var(--plate-line);transition:border-color .6s var(--ease)}
   .index a:hover .index-thumb::after,.index a:focus-visible .index-thumb::after{border-color:var(--gold)}
+}
+@media (min-width:90rem){
+  .index a{grid-template-columns:3rem minmax(0,1fr) minmax(0,13rem) 6.5rem;grid-template-rows:auto}
   .index-num{grid-row:1}
   .index-name{grid-column:2}
+  .index-name,.index-note{align-self:center}
   .index-note{grid-column:3;grid-row:1;margin:0}
   .index-thumb{grid-column:4;grid-row:1}
   .index a:hover .index-note,.index a:focus-visible .index-note{transform:translateX(.35rem)}
@@ -248,7 +253,8 @@ p{text-wrap:pretty}
 .feature-text{margin-top:var(--space-2);max-width:30rem;color:var(--muted)}
 
 .card-note{justify-content:space-between;gap:var(--space-4);padding:var(--space-4) var(--space-3);background:var(--ink);color:var(--ivory)}
-.card-note .label{display:flex;align-items:center;gap:.85rem}
+/* Arc and words wrap as whole units, so a narrow tile never splits "Something else" over two lines beside the arc */
+.card-note .label{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .85rem;letter-spacing:.2em;white-space:nowrap}
 .card-note .label::before{content:"";flex:none;width:2.25rem;height:.7rem;margin-top:-.35rem;background:url("../img/arc.svg") center/100% 100% no-repeat}
 .card-note h3{margin-top:var(--space-2);font-size:1.9rem;font-weight:400}
 .card-note p:not(.label){margin-top:var(--space-2);color:var(--ivory-soft)}
@@ -336,24 +342,26 @@ p{text-wrap:pretty}
   .lookbook-text{padding-bottom:var(--space-6)}
 }
 
-/* Promise: three numbered columns; the gift plate rises above 03. Subgrid keeps the numerals level. */
+/* Promise: head + gift plate in row 1, three numbered columns in row 2; the plate sits directly above 03.
+   The plate is its own grid item (not inside an <li>), so row 1 is sized by it and cannot spill into the list. */
+.promise-plate{min-height:0;margin-top:var(--space-5);margin-bottom:var(--space-4)}
+.promise-plate img{position:absolute;inset:0}
+.promise-plate+.promise{margin-top:0}
 .promise{display:grid;gap:var(--space-5);margin-top:var(--space-5)}
-.promise li{display:grid;align-content:start;gap:var(--space-2)}
-.promise-gift .plate{margin-bottom:var(--space-2)}
+.promise li{display:flex;flex-direction:column;gap:var(--space-2)}
 .promise-num{display:block;padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);font:300 clamp(3rem,6vw,4.75rem)/1 var(--font-text);letter-spacing:-.01em;color:var(--gold-deep)}
 .promise h3{margin-top:var(--space-1)}
 .promise p{color:var(--muted);max-width:24rem}
 @media (min-width:48rem){
-  /* Heading and the ol share one grid: the heading fills the space beside the gift plate (row 1, cols 1-2) */
-  .promise-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:repeat(4,auto);column-gap:var(--space-4)}
+  .promise-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);column-gap:var(--space-4)}
   /* Heading sits low, on the line the numerals start from, so no dead space opens under it */
-  .promise-wrap>.head{grid-column:1/3;grid-row:1;align-self:end;z-index:1;padding-bottom:var(--space-5)}
-  .promise{grid-column:1/-1;grid-row:1/5;margin-top:0;grid-template-columns:subgrid;grid-template-rows:subgrid;gap:0 var(--space-4)}
-  .promise li{grid-row:span 4;grid-template-rows:subgrid;gap:0}
-  .promise li>.promise-num{grid-row:2}
-  .promise li>h3{grid-row:3;margin-top:var(--space-3)}
-  .promise li>p{grid-row:4;margin-top:var(--space-2)}
-  .promise-gift .plate{grid-row:1;margin-bottom:var(--space-4)}
+  .promise-wrap>.head{grid-column:1/3;grid-row:1;align-self:end;padding-bottom:var(--space-5)}
+  .promise-plate{grid-column:3;grid-row:1;align-self:end;margin-top:0}
+  /* Same column template and gap as the wrap, so 03 lines up under the plate */
+  .promise{grid-column:1/-1;grid-row:2;margin-top:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:0 var(--space-4)}
+  .promise li{gap:0}
+  .promise li>h3{margin-top:var(--space-3)}
+  .promise li>p{margin-top:var(--space-2)}
 }
 
 /* Care: one narrow column */
@@ -369,11 +377,16 @@ p{text-wrap:pretty}
   .care{max-width:var(--max);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--space-6);align-items:start}
   .care .head{grid-row:1/3;position:sticky;top:var(--space-5)}
   .care-list{margin-top:0}
-  .care-list li{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);column-gap:var(--space-4);padding:var(--space-4) 0 var(--space-4) 4rem}
+  .care-list li{padding:var(--space-4) 0 var(--space-4) 4rem}
   .care-list li::before{top:var(--space-4);font-size:1.9rem}
   .care-list h3{font-size:1.75rem}
-  .care-list p{margin-top:.2rem}
+  .care-list p{max-width:30rem;margin-top:var(--space-1)}
   .care-note{grid-column:2}
+}
+/* Wide screens only: title and advice side by side (on laptops the advice column was squeezed to ~150px) */
+@media (min-width:90rem){
+  .care-list li{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);column-gap:var(--space-4)}
+  .care-list p{margin-top:.2rem}
 }
 
 /* Contact: centred on ink, the large arc behind */
@@ -414,6 +427,8 @@ p{text-wrap:pretty}
 .js .reveal{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
 .js .reveal.pending{opacity:0;transform:translateY(1.5rem)}
 .js .reveal.pending:focus-within,.js .reveal.pending:target{opacity:1;transform:none}
+/* The gift plate only fades: sliding up from below would pass over "03" mid-animation */
+.js .promise-plate.reveal.pending{transform:none}
 .pieces .reveal:nth-child(4n+2){transition-delay:.08s}
 .pieces .reveal:nth-child(4n+3){transition-delay:.16s}
 .pieces .reveal:nth-child(4n){transition-delay:.24s}

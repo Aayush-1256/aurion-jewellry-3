@@ -2,7 +2,7 @@
 
 A one-page site for Aurion, an artificial (fashion) jewellery brand. Visitors browse eight pieces and enquire on WhatsApp. There is no cart, payment or account system.
 
-**Live URL (after deploy):** <https://aayush-1256.github.io/aurion-jewellry-2/>
+**Live URL (after deploy):** <https://aayush-1256.github.io/aurion-jewellry-3/>
 
 **Images are illustrative.** The photos in `assets/photos/` are AI-generated. They are not photographs of real stock.
 
@@ -15,7 +15,7 @@ A one-page site for Aurion, an artificial (fashion) jewellery brand. Visitors br
 | Instagram | `https://www.instagram.com/` (no handle) |
 | Prices | "Price on request" (keep if intended) |
 | Promise claims, shipping and returns terms | draft copy, to confirm |
-| Canonical, `og:url`, `og:image` | commented out in `index.html` |
+| Canonical, `og:url`, `og:image` | commented out in `index.html`, pointing to `aurion-jewellry-3` |
 | Product photos | AI illustrations (four pieces are SVG) |
 
 ## Run locally

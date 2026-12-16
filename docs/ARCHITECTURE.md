@@ -10,7 +10,7 @@ A static site in hand-written HTML, CSS and vanilla JavaScript. No framework, de
 4. Signature Pieces: four AI-illustrated pieces and a gift tile, then four SVG pieces under "Also in the collection"
 5. Lookbook: one wrist image, a line of copy and two links
 6. Story: workbench image and copy
-7. Promise: three points, gift image with the third
+7. Promise: heading, gift image, then a list of three points. The image is outside the list. Per [design.md](design.md) §0, from 48rem it sits above point 03 in its own grid row; on phones it stacks between the heading and the list
 8. Care
 9. Contact: WhatsApp, Instagram, email
 10. Footer: material and image disclosure, shipping and returns note
@@ -34,7 +34,7 @@ A CSP `<meta>` tag starts from `default-src 'none'` and allows scripts, styles, 
 
 ## Paths
 
-`index.html` uses relative asset URLs, so it works under `/<repo>/`. `404.html` can be served at any depth, so its home link is absolute. It is currently `/aurion-jewellry-2/`.
+`index.html` uses relative asset URLs, so it works under `/<repo>/`. `404.html` can be served at any depth, so its home link is absolute. It must match the repository name (`/aurion-jewellry-3/` for the live URL).
 
 ## Accessibility and SEO
 

@@ -1,9 +1,10 @@
 # Deploy to GitHub Pages
 
-Target: <https://aayush-1256.github.io/aurion-jewellry-2/>. Files are served as they are, with no build.
+Target: <https://aayush-1256.github.io/aurion-jewellry-3/>. Files are served as they are, with no build.
 
 ## Placeholders and checks
 
+- [ ] Uncomment the canonical/OG tags in `index.html` (addresses already point to `aurion-jewellry-3`)
 - [ ] WhatsApp number `910000000000` in `index.html` (11 links)
 - [ ] Email `hello@example.com` (link and visible text)
 - [ ] Instagram link (no handle yet)
@@ -15,7 +16,7 @@ Target: <https://aayush-1256.github.io/aurion-jewellry-2/>. Files are served as 
 
 ## Publish
 
-1. Use a GitHub repository named `aurion-jewellry-2`.
+1. Use a GitHub repository named `aurion-jewellry-3`.
 2. Push the project to the `main` branch.
 3. In **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
 

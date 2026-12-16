@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 // 404.html is served at any depth, so it links home with the Pages sub-path.
-const BASE = '/aurion-jewellry-2/';
+const BASE = '/aurion-jewellry-3/';
 const errors = [];
 const fail = (file, msg) => errors.push(`${file}: ${msg}`);
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'))?.slice(2).find((v) => v !== undefined);
@@ -95,6 +95,13 @@ for (const file of ['index.html', '404.html', 'tests/first-screen.html']) {
   }
 }
 
+// No forms posting over http://, and no HTML-string sinks in scripts.
+for (const file of [...files, 'tests/first-screen.html', 'tests/first-screen.js']) {
+  const text = readFileSync(join(root, file), 'utf8');
+  if (/\s(form)?action\s*=\s*["']?http:\/\//i.test(text)) fail(file, 'form posts to http://');
+  if (/\.(innerHTML|outerHTML)\s*\+?=|insertAdjacentHTML|document\.write/.test(text)) fail(file, 'HTML-string sink (use textContent)');
+}
+
 // --release: fail while placeholder contact details or addresses remain.
 if (process.argv.includes('--release')) {
   for (const file of ['index.html', '404.html', 'robots.txt', 'sitemap.xml']) {
@@ -129,23 +136,25 @@ if (!chrome) {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
-  const run = (w, h) => new Promise((resolveRun) => {
+  const run = (w, h, fold = true) => new Promise((resolveRun) => {
     const args = ['--headless=new', '--disable-gpu', '--no-first-run', `--window-size=${w + 40},${h + 200}`, '--virtual-time-budget=5000', '--dump-dom',
-      `http://127.0.0.1:${port}/tests/first-screen.html?w=${w}&h=${h}`];
+      `http://127.0.0.1:${port}/tests/first-screen.html?w=${w}&h=${h}${fold ? '' : '&fold=0'}`];
     const child = spawn(chrome, args, { stdio: ['ignore', 'pipe', 'ignore'] });
     let out = '';
     const timer = setTimeout(() => child.kill(), 30000);
     child.stdout.on('data', (d) => { out += d; });
     child.on('close', () => { clearTimeout(timer); resolveRun(out); });
   });
-  for (const [w, h] of [[375, 667], [320, 568], [812, 375], [768, 1024], [1366, 768], [1280, 600], [1440, 2600]]) {
-    const raw = (await run(w, h)).match(/<pre id="out">([^<]*)/)?.[1] ?? '';
+  // 1024-1920 cover laptops/desktops for the Promise overlap check; 640x360 is 1280x720 at 200% zoom.
+  const sizes = [[375, 667], [320, 568], [812, 375], [768, 1024], [1366, 768], [1280, 600], [1440, 2600], [1024, 768], [1180, 820], [1280, 800], [1366, 900], [1440, 900], [1536, 864], [1920, 1080], [900, 1000], [640, 360, false], [512, 384, false]];
+  for (const [w, h, fold] of sizes) {
+    const raw = (await run(w, h, fold)).match(/<pre id="out">([^<]*)/)?.[1] ?? '';
     let result;
     try { result = JSON.parse(raw.replace(/&quot;/g, '"').replace(/&amp;/g, '&')); } catch { fail('index.html', `first-screen check did not run at ${w}x${h}`); continue; }
     for (const problem of result.problems) fail('index.html', `${w}x${h}: ${problem}`);
   }
   server.close();
-  console.log('first-screen check ran at 375x667, 320x568, 812x375, 768x1024, 1366x768, 1280x600, 1440x2600');
+  console.log(`first-screen check ran at ${sizes.map(([w, h]) => `${w}x${h}`).join(', ')}`);
 }
 
 if (errors.length) {
