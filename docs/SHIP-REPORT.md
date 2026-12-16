@@ -1,31 +1,30 @@
 # Ship report (2026-12-16)
 
-**Live URL:** https://aayush-1256.github.io/aurion-jewellry-2/
-Pages is enabled (main branch, root, HTTPS enforced). The build was not waited for or checked.
-Repository: https://github.com/Aayush-1256/aurion-jewellry-2
+**Live URL:** https://aayush-1256.github.io/aurion-jewellry-3/
+Repository: https://github.com/Aayush-1256/aurion-jewellry-3 (public, Pages from `main`, `/`)
+
+Pages was enabled. The build and the live URL were not checked.
 
 ## What was built
-A one-page showcase site for Aurion fashion jewellery: eight pieces with WhatsApp enquiry links,
-a Lookbook, AI-generated illustrative images, SVG illustrations, a 404 page and self-hosted fonts.
-Static HTML, CSS and a little JS; no build step.
+A static, no-build showcase site for Aurion Jewellery: hero, collections, signature pieces, story,
+Promise and care sections, enquiry links (WhatsApp, email) and a 404 page. Fonts and images are
+self-hosted; the images are AI-generated and labelled illustrative.
+
+This release fixes the Promise image overlap and laptop layouts (see `CHANGELOG.md`) and retargets
+site addresses to `aurion-jewellry-3`.
 
 ## Security review headlines
-From [security-review.md](security-review.md), done before deployment; the live site was not scanned.
-- Fixed (Low): placeholder `USERNAME` addresses, missing tests for the security rules, and a
-  `SECURITY.md` that pointed to disabled private reporting.
-- Earlier fixes still in place: CSP and referrer policy, safe link `rel`, `.gitignore` for secrets.
-- No secrets, third-party scripts or forms found.
-- Residual: the site can be framed (GitHub Pages sets no custom headers), and `docs/` and `tests/` are public.
-- Owner action: enable private vulnerability reporting, use 2FA and protect `main`.
+Source: `docs/security-review.md` (local review; the live site was not scanned).
+- Fixed: wrong-owner placeholder addresses, no guard on security rules, forms or HTML sinks, and an inaccurate `SECURITY.md` (all Low).
+- No secrets, third-party scripts, forms or inline handlers found. CSP and referrer policy are set.
+- Open: private vulnerability reporting not enabled; one commit in history carries a personal email address, now public;
+  GitHub Pages cannot set headers, so the site can be framed; `docs/` and `tests/` are public.
 
 ## Test result
-- `node tests/smoke.mjs`: **pass** (17 files, first-screen check at 7 sizes).
-- `node tests/smoke.mjs --release`: **fail**, 2 problems (`910000000000`, `example.com`).
+`node tests/smoke.mjs`: **PASS** (17 files, first-screen and layout check at 17 sizes).
+`--release` mode was not run; the review says it fails while the placeholders remain.
 
-## Not ready for customers
-- WhatsApp number, email and Instagram link are placeholders.
-- Canonical and `og:` address tags in `index.html` are still commented out.
-- Images are illustrative, not photos of stock. See the [checklist](DEPLOY.md#placeholders-and-checks).
-
-## Change made at deploy
-Site addresses, the 404 home link and the test base path were changed to `/aurion-jewellry-2/`.
+## Before sharing the site
+- Replace WhatsApp `910000000000`, `hello@example.com` and the Instagram link.
+- Confirm product, material and Promise claims.
+- Uncomment the canonical/OG tags in `index.html`.
